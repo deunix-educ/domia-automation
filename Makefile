@@ -108,9 +108,10 @@ agent-eval: ## Evaluation of the local assistant (R12 A5, 51 requests): LLAMA_DI
 	python3 tools/agent-bench/eval.py --llama-dir "$(LLAMA_DIR)" --models-dir "$(or $(MODELS_DIR),$$HOME/IA/models)" \
 	  $(if $(AGENT_EVAL_MODELS),--models "$(AGENT_EVAL_MODELS)") --out "docs/bench/agent-eval-$$(hostname)-$$(date +%F).md"
 
-agent-install: ## Install the local assistant on the inference machine (R12 A6): LLAMA_DIR=<llama-server folder> [MODELS_DIR=...] [AGENT_PORT=8081] [AGENT_HOST=0.0.0.0] [DRY=1]
+agent-install: ## Install the local assistant on the inference machine (R12 A6): LLAMA_DIR=<llama-server folder> [MODELS_DIR=...] [MODEL_FILE=x.gguf] [MODEL_URL=https://...] [AGENT_PORT=8081] [AGENT_HOST=0.0.0.0] [DRY=1]
 	@test -n "$(LLAMA_DIR)" || { echo "LLAMA_DIR=<dossier de llama-server> requis"; exit 1; }
 	tools/agent-install.sh --llama-dir "$(LLAMA_DIR)" $(if $(MODELS_DIR),--models-dir "$(MODELS_DIR)") \
+	  $(if $(MODEL_FILE),--model-file "$(MODEL_FILE)") $(if $(MODEL_URL),--model-url "$(MODEL_URL)") \
 	  $(if $(AGENT_PORT),--port "$(AGENT_PORT)") $(if $(AGENT_HOST),--host "$(AGENT_HOST)") $(if $(DRY),--dry-run)
 
 dev-reset: ## Stop the dev stack and delete its volumes

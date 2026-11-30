@@ -206,6 +206,19 @@ PATH="$W/bin:$PATH" ENV_FILE="$W/ok.env" CERTS_DIR="$W/c2" tools/prod.sh certs >
 ! grep -q "nginx -s reload" "$W/docker.log";                 check "certs: nothing to reload when nginx is not running" $?
 rm -f "$W/bin/mkcert"
 
+# agent-install: another model (dry run only, nothing is downloaded or written)
+mkdir -p "$W/llama"; : > "$W/llama/llama-server"; chmod +x "$W/llama/llama-server"
+AI="tools/agent-install.sh --llama-dir $W/llama --models-dir $W/models --dry-run"
+$AI > "$W/out" 2>&1;                                          has "Qwen3-8B-Q4_K_M.gguf"; check "agent-install: the default model is Qwen3-8B" $?
+$AI --model-file gemma-test.gguf --model-url https://example.org/g.gguf > "$W/out" 2>&1
+has "curl -fL -C - -o $W/models/gemma-test.gguf https://example.org/g.gguf"; check "agent-install: another model is downloaded from its address" $?
+has "llama-server -m $W/models/gemma-test.gguf";              check "agent-install: the service runs the chosen model" $?
+$AI --model-file gemma-test.gguf > "$W/out" 2>&1; rc=$?
+[ "$rc" = 1 ] && has "not found";                             check "agent-install: another model without an address must already be there" $?
+$AI --model-file ../x.gguf > /dev/null 2>&1; [ "$?" = 2 ];    check "agent-install: refuses a model file with a folder" $?
+$AI --model-file x.bin > /dev/null 2>&1; [ "$?" = 2 ];        check "agent-install: refuses a model file that is not .gguf" $?
+$AI --model-url http://example.org/g.gguf > /dev/null 2>&1; [ "$?" = 2 ]; check "agent-install: refuses an address that is not https" $?
+
 after="$(git status --porcelain 2>/dev/null | md5sum)"
 [ "$before" = "$after" ];                                 check "a dry run leaves the working tree untouched" $?
 

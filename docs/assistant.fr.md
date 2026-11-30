@@ -17,6 +17,7 @@ Sur la machine d'inférence (un PC avec carte graphique de 8 Go convient ; sans 
 make agent-install LLAMA_DIR=/chemin/vers/llama.cpp  AGENT_HOST=0.0.0.0
 make agent-install LLAMA_DIR=... DRY=1     # montre ce qui serait fait, sans rien faire
 ```
+Autre modèle : `MODEL_FILE=nom.gguf` (un nom de fichier, cherché dans `MODELS_DIR`) et `MODEL_URL=https://...` (où le télécharger s'il n'est pas encore là ; https uniquement). Sans `MODEL_URL`, le fichier doit déjà être dans `MODELS_DIR`. Réglez ensuite `AGENT_MODEL` sur le nom du fichier sans `.gguf`. Seul Qwen3-8B a été mesuré (ADR 0060) : rejouez `make agent-eval` avant de se fier à un autre modèle, qui doit aussi avoir un modèle de conversation compatible avec les appels d'outils (`--jinja`).
 Le script télécharge **Qwen3-8B Q4_K_M** (5 Go, repris si interrompu) dans `~/IA/models` et crée le service utilisateur `dominet-llm` (contexte 16 k, appels d'outils, une demande à la fois). Pour qu'il survive à la déconnexion : `sudo loginctl enable-linger $USER`. Un **seul modèle** sert tous les types de demandes (ADR 0060, décision du 2026-11-17).
 
 !!! warning "Réseau"

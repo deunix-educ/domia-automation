@@ -4,6 +4,9 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+- `make agent-install` can install another model than Qwen3-8B: `MODEL_FILE=name.gguf` and `MODEL_URL=https://...` (tool options `--model-file` and `--model-url`); without an address, the file must already be in the models folder.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added

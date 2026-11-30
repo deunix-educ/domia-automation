@@ -17,6 +17,7 @@ On the inference machine (a PC with an 8 GB graphics card is fine; without a GPU
 make agent-install LLAMA_DIR=/path/to/llama.cpp  AGENT_HOST=0.0.0.0
 make agent-install LLAMA_DIR=... DRY=1     # shows what would be done, does nothing
 ```
+Another model: `MODEL_FILE=name.gguf` (a file name, looked for in `MODELS_DIR`) and `MODEL_URL=https://...` (where to download it if it is not there yet; https only). Without `MODEL_URL`, the file must already be in `MODELS_DIR`. Then set `AGENT_MODEL` to the file name without `.gguf`. Only Qwen3-8B has been measured (ADR 0060): replay `make agent-eval` before trusting another model, which also needs a chat template that supports tool calls (`--jinja`).
 The script downloads **Qwen3-8B Q4_K_M** (5 GB, resumable) into `~/IA/models` and creates the `dominet-llm` user service (16k context, tool calls, one request at a time). To keep it running after logout: `sudo loginctl enable-linger $USER`. **One model** serves all request types (ADR 0060, decision of 2026-11-17).
 
 !!! warning "Network"
