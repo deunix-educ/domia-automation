@@ -30,6 +30,34 @@ claude mcp add --transport http dominet https://dominet.local/mcp --header "Auth
 ```
 The workstation must trust DomiNet's certificate authority (`/dominet-ca.crt`). The command was verified with Claude Code on the development stack (address `http://127.0.0.1:8080/mcp`); the `https://dominet.local` trial on the EliteDesk is still to do (M6). To connect the assistant for one folder only, add `--scope local`; `claude mcp list` must show `dominet … ✔ Connected`, `claude mcp remove dominet` removes it.
 
+## Connect Mistral Vibe
+[Vibe](https://docs.mistral.ai/vibe/code/cli/mcp-servers) is Mistral's command-line client, close to Claude Code in use. Mistral's installer is `curl -LsSf https://mistral.ai/vibe/install.sh | bash`: read the script before running it. It was tried by the owner against DomiNet over MCP, with satisfying results; the commands below are the setup that worked (not replayed on the development stack).
+
+1. Create a token (see above); a `lecture` token is enough for diagnosis.
+2. Declare the server in `~/.vibe/config.toml`:
+   ```toml
+   [[mcp_servers]]
+   url = "https://dominet.local/mcp"
+   name = "dominet"
+   transport = "http"
+   disabled_tools = []
+
+   [mcp_servers.auth]
+   type = "static"
+
+   [mcp_servers.auth.headers]
+   Authorization = "Bearer dnm_…"
+   ```
+3. Make the certificate authority known to the client, for instance in `~/.bashrc` (the setup that worked for the owner, without testing whether the system store alone would have been enough):
+   ```bash
+   export NODE_EXTRA_CA_CERTS="$HOME/.local/certs/dominet-ca.crt"
+   export SSL_CERT_FILE=$NODE_EXTRA_CA_CERTS
+   ```
+   `SSL_CERT_FILE` replaces the certificate bundle of the programs that honour it: they then trust this authority only. Set it for the shell that runs Vibe, not for the whole session, if other tools need the usual authorities.
+4. In Vibe, `/mcp` lists the servers and `/mcp dominet` the tools. According to Mistral's documentation, tool names are prefixed with the server name (`dominet_<tool>`), unlike Claude Code (`mcp__dominet__<tool>`).
+
+The token is written in clear text in `config.toml`: restrict the file (`chmod 600 ~/.vibe/config.toml`), prefer a short-lived `lecture` token, and revoke it on the MCP page when you are done.
+
 ## Step-by-step trial (development stack)
 A complete trial that never touches production: the development stack is disposable.
 

@@ -30,6 +30,34 @@ claude mcp add --transport http dominet https://dominet.local/mcp --header "Auth
 ```
 Le poste doit faire confiance à l'autorité de certification de DomiNet (`/dominet-ca.crt`). La commande a été vérifiée avec Claude Code sur la pile de développement (adresse `http://127.0.0.1:8080/mcp`) ; l'essai en `https://dominet.local` sur l'EliteDesk reste à faire (M6). Pour ne brancher l'assistant que dans un dossier, ajouter `--scope local` ; `claude mcp list` doit afficher `dominet … ✔ Connected`, `claude mcp remove dominet` le retire.
 
+## Brancher Mistral Vibe
+[Vibe](https://docs.mistral.ai/vibe/code/cli/mcp-servers) est le client en ligne de commande de Mistral, proche de Claude Code à l'usage. L'installateur de Mistral est `curl -LsSf https://mistral.ai/vibe/install.sh | bash` : lisez le script avant de l'exécuter. Le propriétaire l'a essayé avec DomiNet en MCP, avec un résultat satisfaisant ; les commandes ci-dessous sont la configuration qui a fonctionné (non rejouée sur la pile de développement).
+
+1. Créez un jeton (voir plus haut) ; un jeton `lecture` suffit pour le diagnostic.
+2. Déclarez le serveur dans `~/.vibe/config.toml` :
+   ```toml
+   [[mcp_servers]]
+   url = "https://dominet.local/mcp"
+   name = "dominet"
+   transport = "http"
+   disabled_tools = []
+
+   [mcp_servers.auth]
+   type = "static"
+
+   [mcp_servers.auth.headers]
+   Authorization = "Bearer dnm_…"
+   ```
+3. Faites connaître l'autorité de certification au client, par exemple dans `~/.bashrc` (la configuration qui a fonctionné chez le propriétaire, sans avoir testé si le magasin système seul aurait suffi) :
+   ```bash
+   export NODE_EXTRA_CA_CERTS="$HOME/.local/certs/dominet-ca.crt"
+   export SSL_CERT_FILE=$NODE_EXTRA_CA_CERTS
+   ```
+   `SSL_CERT_FILE` remplace le lot de certificats des programmes qui le respectent : ils ne font alors confiance qu'à cette autorité. Si d'autres outils ont besoin des autorités habituelles, ne la définissez que dans le terminal qui lance Vibe, pas pour toute la session.
+4. Dans Vibe, `/mcp` liste les serveurs et `/mcp dominet` les outils. D'après la documentation de Mistral, les noms d'outils sont préfixés par le nom du serveur (`dominet_<outil>`), contrairement à Claude Code (`mcp__dominet__<outil>`).
+
+Le jeton est écrit en clair dans `config.toml` : restreignez le fichier (`chmod 600 ~/.vibe/config.toml`), préférez un jeton `lecture` à courte durée et révoquez-le sur la page MCP quand vous avez fini.
+
 ## Essai pas à pas (pile de développement)
 Un essai complet, sans toucher à la production : la pile de développement est jetable.
 

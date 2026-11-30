@@ -12,7 +12,11 @@ L'**assistant** répond en français, dans l'interface, à des demandes comme «
 - **Annuler** : chaque modification confirmée est enregistrée dans le journal (type `agent`) avec votre demande, l'état d'avant et le moyen de revenir en arrière ; la liste « Modifications faites par l'assistant » permet d'annuler en deux clics. Ne sont pas annulables : commandes d'appareils, scènes lancées, notifications, et tout ce qui touche à du code Rhai.
 
 ## Installer le modèle
-Sur la machine d'inférence (un PC avec carte graphique de 8 Go convient ; sans GPU c'est possible mais environ 8 s par réponse), avec un `llama-server` de llama.cpp déjà installé :
+Sur la machine d'inférence, avec un `llama-server` de llama.cpp déjà installé :
+
+!!! note "Matériel"
+    Minimum : **une carte graphique NVIDIA de 8 Go de mémoire vidéo** et le modèle **Qwen3-8B Q4_K_M** (celui par défaut). Des essais sur une machine sans GPU (processeur et 16 Go de RAM) avec plusieurs modèles, y compris des petits, se sont révélés insuffisants et inutiles : réponses trop lentes ou appels d'outils manqués. Sans GPU, le 8B ne tient que sur un processeur rapide avec beaucoup de mémoire (environ 8 s par réponse sur un i9 avec 46 Go, ADR 0060) : ne pas compter dessus pour un usage quotidien.
+
 ```bash
 make agent-install LLAMA_DIR=/chemin/vers/llama.cpp  AGENT_HOST=0.0.0.0
 make agent-install LLAMA_DIR=... DRY=1     # montre ce qui serait fait, sans rien faire

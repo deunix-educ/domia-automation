@@ -7,6 +7,10 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 ### Added
 - `make agent-install` can install another model than Qwen3-8B: `MODEL_FILE=name.gguf` and `MODEL_URL=https://...` (tool options `--model-file` and `--model-url`); without an address, the file must already be in the models folder.
 
+### Changed
+- MCP documentation: how to connect Mistral Vibe (`~/.vibe/config.toml`, certificate authority through `SSL_CERT_FILE`).
+- Assistant documentation: the minimum hardware is an NVIDIA card with 8 GB of video memory and Qwen3-8B; a machine without a GPU (processor and 16 GB of RAM) was found insufficient.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added

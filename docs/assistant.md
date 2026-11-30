@@ -12,7 +12,11 @@ The **assistant** answers in French, inside the interface, to requests such as "
 - **Undo**: every confirmed change is written to the audit log (type `agent`) with your request, the previous state and the way back; the "Changes made by the assistant" list undoes it in two clicks. Not undoable: device commands, scenes run, notifications, and anything involving Rhai code.
 
 ## Install the model
-On the inference machine (a PC with an 8 GB graphics card is fine; without a GPU it works but takes about 8 s per answer), with a llama.cpp `llama-server` already installed:
+On the inference machine, with a llama.cpp `llama-server` already installed:
+
+!!! note "Hardware"
+    Minimum: **an NVIDIA graphics card with 8 GB of video memory** and the **Qwen3-8B Q4_K_M** model (the default). Trials on a machine without a GPU (processor and 16 GB of RAM) with several models, small ones included, were insufficient and of no use: answers too slow, or tool calls missed. Without a GPU the 8B only works on a fast processor with plenty of memory (about 8 s per answer on an i9 with 46 GB, ADR 0060): do not count on it for everyday use.
+
 ```bash
 make agent-install LLAMA_DIR=/path/to/llama.cpp  AGENT_HOST=0.0.0.0
 make agent-install LLAMA_DIR=... DRY=1     # shows what would be done, does nothing
