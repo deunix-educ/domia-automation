@@ -89,7 +89,7 @@ services:
 
   # `zigbee` profile: active if the dongle (ZIGBEE_DEVICE) is present. Interface on 8080, protected by a token.
   zigbee2mqtt:
-    image: koenkk/zigbee2mqtt:2.1.1
+    image: koenkk/zigbee2mqtt:2.14.4
     profiles: [zigbee]
     restart: unless-stopped
     ports: ["8080:8080"]

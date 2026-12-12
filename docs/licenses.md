@@ -38,7 +38,7 @@ GPL-3.0-or-later code can be included in an AGPL-3.0-or-later work (section 13 o
 | `prom/prometheus:v2.52.0` | Apache-2.0 | known |
 | `grafana/grafana:11.0.0` | AGPL-3.0 | known |
 | `nginx:1.27-alpine` | BSD-2-Clause | known |
-| `koenkk/zigbee2mqtt:2.1.1` (optional) | GPL-3.0 | **verified** |
+| `koenkk/zigbee2mqtt:2.14.4` (optional) | GPL-3.0 | **verified** |
 | `adminer:4.8.1` (optional) | Apache-2.0 or GPL-2.0 | known |
 | `ghcr.io/wg-easy/wg-easy:15` (optional VPN) | AGPL-3.0 (version 14 and earlier were **CC BY-NC-SA 4.0, non-commercial**) | **verified** at the source on 2026-11-23: the `LICENSE` file at tag v14.0.0 is CC BY-NC-SA 4.0, at tag v15.0.0 and on `master` it is the AGPL-3.0 text |
 

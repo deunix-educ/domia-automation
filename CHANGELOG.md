@@ -8,6 +8,7 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 - `make agent-install` can install another model than Qwen3-8B: `MODEL_FILE=name.gguf` and `MODEL_URL=https://...` (tool options `--model-file` and `--model-url`); without an address, the file must already be in the models folder.
 
 ### Changed
+- **Zigbee2MQTT 2.14.4** replaces 2.1.1 (`zigbee` profile); it recognizes newer devices, such as the Heiman HS1SA-E-PLUS smoke detector. **One-way upgrade**: at its first start it migrates `configuration.yaml` to version 5, which 2.1.1 refuses to read. Before upgrading, stop Zigbee2MQTT and copy `deploy/zigbee2mqtt/` (pairings and network key); to go back, restore that copy.
 - MCP documentation: how to connect Mistral Vibe (`~/.vibe/config.toml`, certificate authority through `SSL_CERT_FILE`).
 - Assistant documentation: the minimum hardware is an NVIDIA card with 8 GB of video memory and Qwen3-8B; a machine without a GPU (processor and 16 GB of RAM) was found insufficient.
 
