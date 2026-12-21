@@ -60,8 +60,11 @@ cleanup() {
   [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null
   [ -n "$IMAGE" ] && docker rm -f "$NAME" >/dev/null 2>&1
   [ "$AUTH_LIVE" = 1 ] && docker rm -f "$NAME-mtx" >/dev/null 2>&1
-  curl -s -X DELETE -H "Authorization: Bearer ${REDUCTSTORE_TOKEN}" "${REDUCTSTORE_URL}/api/v1/b/${REDUCTSTORE_IOT_BUCKET}" >/dev/null 2>&1
-  curl -s -X DELETE -H "Authorization: Bearer ${REDUCTSTORE_TOKEN}" "${REDUCTSTORE_URL}/api/v1/b/${REDUCTSTORE_VIDEO_BUCKET}" >/dev/null 2>&1
+  # The ReductStore variables are exported further down: a script that stops before that point (dev stack absent) has no bucket to delete.
+  if [ -n "${REDUCTSTORE_IOT_BUCKET:-}" ]; then
+    curl -s -X DELETE -H "Authorization: Bearer ${REDUCTSTORE_TOKEN:-}" "${REDUCTSTORE_URL:-}/api/v1/b/${REDUCTSTORE_IOT_BUCKET}" >/dev/null 2>&1
+    curl -s -X DELETE -H "Authorization: Bearer ${REDUCTSTORE_TOKEN:-}" "${REDUCTSTORE_URL:-}/api/v1/b/${REDUCTSTORE_VIDEO_BUCKET:-}" >/dev/null 2>&1
+  fi
   psql_admin "DROP DATABASE IF EXISTS ${DB} WITH (FORCE)" 2>/dev/null
   rm -rf "$WORK"
 }
