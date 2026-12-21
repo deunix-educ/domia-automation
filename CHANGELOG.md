@@ -9,6 +9,7 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 
 ### Fixed
 - Grafana kept firing the two rules of the former Django system (`django-down`, `django-high-error-rate`) on installations that had provisioned them: Grafana does not remove a provisioned rule that disappears from the file, and their "no data" state raised an anomaly at every evaluation. The `rules.yaml` file now lists them under `deleteRules`; they disappear at the next write of the file (server start, a change in `/admin/grafana-rules`, or `dominet sync-rules`).
+- Dependencies: `lettre` 0.11.26 (SMTP and header injection, path traversal in the file transport, RUSTSEC-2026-0665 to 0669), `serde_json` 1.0.157 (RUSTSEC-2026-0649, 0650, 0659), and `serde` 1.0.230 and `pin-project-lite` 0.2.19 to replace yanked releases. `make deny` failed on these.
 - A Grafana widget configured with `dashboard_uid`, or with a device and `key`, loaded an address without the `/grafana` sub-path and showed nothing on an installed stack. A `panel_url` was not affected.
 
 ### Changed
