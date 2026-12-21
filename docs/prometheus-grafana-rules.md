@@ -21,5 +21,8 @@ The file is written **atomically**. If the reload fails (service stopped, refusa
 ## "No data" state of the shipped rules
 The four shipped Grafana rules have their "no data" state set to **`OK`**. A query such as `up == 0` or "5xx rate" returns nothing while everything is fine: with `NoData` (the former system's setting), Grafana sent an anomaly alert at every evaluation, observed during the production installation (R8). If you create your own rules of this kind, choose `OK`. An installation already made with the old setting is fixed in `/admin/grafana-rules` (existing rules are never modified by `dominet seed`).
 
+## Rules of the former system
+`rules.yaml` also carries a `deleteRules` section with the two rules of the former Django system (`django-down`, `django-high-error-rate`). Grafana keeps a provisioned rule that disappears from the file; with the "no data" state it fired an anomaly at every evaluation. They are removed at the next write of the file (server start, change in `/admin/grafana-rules` or `dominet sync-rules`); on an installation that never had them, Grafana ignores the section.
+
 ## Verification
 The files produced are compared with frozen reference values. See [ADR 0052](adr/0052-prometheus-and-grafana-alert-rules.md).

@@ -74,3 +74,8 @@ groups:
         noDataState: "NoData"
         execErrState: "Error"
         isPaused: false
+deleteRules:
+  - orgId: 1
+    uid: "django-down"
+  - orgId: 1
+    uid: "django-high-error-rate"

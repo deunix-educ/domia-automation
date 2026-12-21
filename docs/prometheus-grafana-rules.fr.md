@@ -21,5 +21,8 @@ Le fichier est écrit **de façon atomique**. Si le rechargement échoue (servic
 ## État « sans données » des règles livrées
 Les quatre règles Grafana livrées ont l'état « sans données » à **`OK`**. Une requête de type `up == 0` ou « taux de 5xx » ne renvoie rien tant que tout va bien : avec `NoData`, Grafana envoyait à chaque évaluation une alerte d'anomalie, constatée à l'installation de production (R8). Si vous créez vos propres règles de ce type, choisissez `OK`. Une installation déjà faite avec l'ancien réglage se corrige dans `/admin/grafana-rules` (les règles existantes ne sont jamais modifiées par `dominet seed`).
 
+## Règles de l'ancien système
+`rules.yaml` porte aussi une section `deleteRules` avec les deux règles de l'ancien système Django (`django-down`, `django-high-error-rate`). Grafana conserve une règle provisionnée qui disparaît du fichier ; avec l'état « sans données », elle déclenchait une anomalie à chaque évaluation. Elles sont supprimées à la prochaine écriture du fichier (démarrage du serveur, modification dans `/admin/grafana-rules` ou `dominet sync-rules`) ; sur une installation qui ne les a jamais eues, Grafana ignore la section.
+
 ## Vérification
 Les fichiers produits sont comparés à des valeurs de référence figées. Voir l'[ADR 0052](adr/0052-prometheus-and-grafana-alert-rules.md).

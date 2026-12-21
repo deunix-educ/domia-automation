@@ -7,6 +7,9 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 ### Added
 - `make agent-install` can install another model than Qwen3-8B: `MODEL_FILE=name.gguf` and `MODEL_URL=https://...` (tool options `--model-file` and `--model-url`); without an address, the file must already be in the models folder.
 
+### Fixed
+- Grafana kept firing the two rules of the former Django system (`django-down`, `django-high-error-rate`) on installations that had provisioned them: Grafana does not remove a provisioned rule that disappears from the file, and their "no data" state raised an anomaly at every evaluation. The `rules.yaml` file now lists them under `deleteRules`; they disappear at the next write of the file (server start, a change in `/admin/grafana-rules`, or `dominet sync-rules`).
+
 ### Changed
 - **Zigbee2MQTT 2.14.4** replaces 2.1.1 (`zigbee` profile); it recognizes newer devices, such as the Heiman HS1SA-E-PLUS smoke detector. **One-way upgrade**: at its first start it migrates `configuration.yaml` to version 5, which 2.1.1 refuses to read. Before upgrading, stop Zigbee2MQTT and copy `deploy/zigbee2mqtt/` (pairings and network key); to go back, restore that copy.
 - MCP documentation: how to connect Mistral Vibe (`~/.vibe/config.toml`, certificate authority through `SSL_CERT_FILE`).

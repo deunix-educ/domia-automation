@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use dominet_domain::observability::{
-    GrafanaRule, PrometheusRule, grafana_rules_document, prometheus_rules_document, to_yaml,
+    GrafanaRule, PrometheusRule, grafana_provisioning_document, prometheus_rules_document, to_yaml,
 };
 use dominet_domain::repo::{GrafanaRuleRepo, PrometheusRuleRepo};
 use dominet_store::PgStore;
@@ -128,7 +128,7 @@ impl RulesService {
             Ok(r) => r,
             Err(e) => return SyncStatus::Failed(format!("unreadable rules: {e}")),
         };
-        let doc = grafana_rules_document(&rules);
+        let doc = grafana_provisioning_document(&rules);
         let groups = doc["groups"].as_array().map_or(0, Vec::len);
         if let Err(e) = write_atomically(path, &to_yaml(&doc)) {
             tracing::warn!(error = %e, path = %path.display(), "rules.yaml not written");

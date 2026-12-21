@@ -299,6 +299,27 @@ pub fn grafana_rules_document(rules: &[GrafanaRule]) -> Value {
     json!({"apiVersion": 1, "groups": groups})
 }
 
+/// Uids of Grafana rules that earlier installations provisioned and that no longer exist (the former Django system). Grafana keeps
+/// a provisioned rule when it disappears from the file, and with the "no data" state it fired at every evaluation: the provisioning
+/// file lists them under `deleteRules` so that Grafana removes them. Unknown uids are ignored by Grafana.
+pub const LEGACY_GRAFANA_RULE_UIDS: [&str; 2] = ["django-down", "django-high-error-rate"];
+
+/// What is written to Grafana's `rules.yaml`: [`grafana_rules_document`] plus the `deleteRules` of [`LEGACY_GRAFANA_RULE_UIDS`]
+/// (never a uid of an active rule).
+#[must_use]
+pub fn grafana_provisioning_document(rules: &[GrafanaRule]) -> Value {
+    let mut doc = grafana_rules_document(rules);
+    let delete: Vec<Value> = LEGACY_GRAFANA_RULE_UIDS
+        .iter()
+        .filter(|uid| !rules.iter().any(|r| r.draft.active && r.draft.uid == **uid))
+        .map(|uid| json!({"orgId": 1, "uid": uid}))
+        .collect();
+    if let Some(map) = doc.as_object_mut() {
+        map.insert("deleteRules".into(), Value::Array(delete));
+    }
+    doc
+}
+
 // ------------------------------------------------------------------------------------------------------------ shipped rules
 
 #[allow(clippy::too_many_arguments)]
@@ -708,6 +729,30 @@ mod tests {
             doc["groups"][0]["rules"][0]["annotations"]["description"],
             "D"
         );
+    }
+
+    #[test]
+    fn provisioning_document_deletes_the_legacy_rules() {
+        let rules: Vec<GrafanaRule> = default_grafana_rules()
+            .into_iter()
+            .enumerate()
+            .map(|(i, draft)| GrafanaRule {
+                id: GrafanaRuleId(i64::try_from(i).unwrap()),
+                draft,
+            })
+            .collect();
+        let doc = grafana_provisioning_document(&rules);
+        assert_eq!(doc["groups"], grafana_rules_document(&rules)["groups"]);
+        let uids: Vec<&str> = doc["deleteRules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| d["uid"].as_str().unwrap())
+            .collect();
+        assert_eq!(uids, LEGACY_GRAFANA_RULE_UIDS);
+        for r in &rules {
+            assert!(!LEGACY_GRAFANA_RULE_UIDS.contains(&r.draft.uid.as_str()));
+        }
     }
 
     #[test]

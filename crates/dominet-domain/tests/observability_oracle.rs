@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use dominet_domain::alert::Severity;
 use dominet_domain::observability::{
     GrafanaRule, GrafanaRuleDraft, GrafanaRuleId, PrometheusRule, PrometheusRuleDraft,
-    PrometheusRuleId, grafana_rules_document, prometheus_rules_document, to_yaml,
+    PrometheusRuleId, grafana_provisioning_document, grafana_rules_document,
+    prometheus_rules_document, to_yaml,
 };
 use serde_json::Value;
 
@@ -96,7 +97,10 @@ fn yaml_files_are_stable_and_reference_reads_them_back_identically() {
             "golden.rules.yml",
             prometheus_rules_document(&prometheus(&o)),
         ),
-        ("golden.rules.yaml", grafana_rules_document(&grafana(&o))),
+        (
+            "golden.rules.yaml",
+            grafana_provisioning_document(&grafana(&o)),
+        ),
     ] {
         let path = fixtures().join(name);
         let text = to_yaml(&doc);
