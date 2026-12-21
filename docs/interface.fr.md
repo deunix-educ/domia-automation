@@ -187,7 +187,7 @@ Décisions : [ADR 0022](adr/0022-dashboard-read-view.md). Lecture seule (l'édit
 - **Placement** : un widget porte les classes `vc-c-N`, `vc-r-N`, `vc-w-N`, `vc-h-N` (colonne 1–12, ligne 1–100, largeur et hauteur 1–12). **Jamais d'attribut `style`** (CSP). Sur écran moyen
   ou étroit les widgets se placent à la suite. Ligne maximale du domaine : 99.
 - **Types** : `text` (HTML assaini par `ammonia`), `grille`, `grafana` (iframe seulement vers l'origine de `GRAFANA_PUBLIC_URL`, sinon « adresse refusée » ; la CSP reçoit `frame-src` de cette
-  origine), `device` (voir ci-dessous), `camera` (R6) annoncé, `scene` ([scènes](scenes.fr.md) : nom et bouton d'activation).
+  origine ; les panneaux désignés par `dashboard_uid` ou par appareil + `key` sont chargés sous `/grafana/`), `device` (voir ci-dessous), `camera` (R6) annoncé, `scene` ([scènes](scenes.fr.md) : nom et bouton d'activation).
 - **Appareils** : le widget s'abonne à `device:<id>` (ADR 0019) et suit l'état en direct ; le cadre est vert quand l'appareil est allumé, atténué quand il est indisponible. La présentation demandée
   (`device/light`…) l'emporte ; en automatique elle est déduite des clés de l'état (`dominet_domain::widget_view`). Les commandes (ON/OFF, curseurs, +/−) sont présentes mais **désactivées jusqu'à R3**.
   Avant R3, l'état vient du **simulateur** (Réglages → Simulateur d'état d'appareil).

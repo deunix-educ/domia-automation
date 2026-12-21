@@ -179,7 +179,7 @@ Decisions: [ADR 0022](adr/0022-dashboard-read-view.md) (in French). Read-only (e
   becomes the default). An account without a dashboard sees an invitation to create one.
 - **Placement**: a widget carries the classes `vc-c-N`, `vc-r-N`, `vc-w-N`, `vc-h-N` (column 1–12, row 1–100, width and height 1–12). **Never a `style` attribute** (CSP). On medium and narrow
   screens widgets flow one after the other. Maximum row in the domain: 99.
-- **Types**: `text` (HTML sanitized by `ammonia`), `grille`, `grafana` (iframe only towards the origin of `GRAFANA_PUBLIC_URL`, otherwise "address refused"; the CSP gets `frame-src` for that origin),
+- **Types**: `text` (HTML sanitized by `ammonia`), `grille`, `grafana` (iframe only towards the origin of `GRAFANA_PUBLIC_URL`, otherwise "address refused"; the CSP gets `frame-src` for that origin; panels designated by `dashboard_uid` or by device + `key` are loaded under `/grafana/`),
   `device` (below), `camera` (R6) announced and `scene` ([scenes](scenes.md): name and activation button).
 - **Devices**: the widget subscribes to `device:<id>` (ADR 0019) and follows the state live; the frame is green when the device is on, dimmed when unavailable. The requested presentation (`device/light`…)
   wins; when automatic it is inferred from the state keys (`dominet_domain::widget_view`). Controls (ON/OFF, sliders, +/−) are present but **disabled until R3**. Before R3 the state comes from the

@@ -9,6 +9,7 @@ All notable changes are listed here. Format based on [Keep a Changelog](https://
 
 ### Fixed
 - Grafana kept firing the two rules of the former Django system (`django-down`, `django-high-error-rate`) on installations that had provisioned them: Grafana does not remove a provisioned rule that disappears from the file, and their "no data" state raised an anomaly at every evaluation. The `rules.yaml` file now lists them under `deleteRules`; they disappear at the next write of the file (server start, a change in `/admin/grafana-rules`, or `dominet sync-rules`).
+- A Grafana widget configured with `dashboard_uid`, or with a device and `key`, loaded an address without the `/grafana` sub-path and showed nothing on an installed stack. A `panel_url` was not affected.
 
 ### Changed
 - **Zigbee2MQTT 2.14.4** replaces 2.1.1 (`zigbee` profile); it recognizes newer devices, such as the Heiman HS1SA-E-PLUS smoke detector. **One-way upgrade**: at its first start it migrates `configuration.yaml` to version 5, which 2.1.1 refuses to read. Before upgrading, stop Zigbee2MQTT and copy `deploy/zigbee2mqtt/` (pairings and network key); to go back, restore that copy.

@@ -115,7 +115,7 @@ r.check("aucun lien javascript: dans la page", m.js("return [...document.querySe
 
 # --- Grafana ------------------------------------------------------------------------------------------------------------
 frame = m.js("return document.querySelector('[data-widget-type=grafana] iframe')?.getAttribute('src')")
-r.check("Grafana : iframe vers l'URL publique par defaut", (frame or "").startswith("http://localhost:3000/d/abc?viewPanel=2"), str(frame))
+r.check("Grafana : iframe vers l'URL publique par defaut", (frame or "").startswith("http://localhost:3000/grafana/d/abc?viewPanel=2"), str(frame))
 r.check("Grafana : sandbox sur l'iframe", (m.js("return document.querySelector('[data-widget-type=grafana] iframe')?.getAttribute('sandbox')") or "") != "")
 r.check("Grafana : adresse d'une autre origine refusee (pas d'iframe)", m.js("return document.querySelectorAll('[data-widget-type=grafana] iframe').length") == 1
         and "autre.invalid" not in m.js("return document.documentElement.outerHTML"))

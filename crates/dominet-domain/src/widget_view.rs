@@ -228,6 +228,16 @@ fn with_query(url: &str, extra: &str) -> String {
     format!("{url}{sep}{extra}")
 }
 
+/// Address Grafana is served from: the public URL plus the `/grafana` sub-path of the shipped stack (`GF_SERVER_ROOT_URL`),
+/// unless the public URL already ends with it (demonstration stack).
+fn grafana_root(base: &str) -> String {
+    if base.ends_with("/grafana") {
+        base.to_string()
+    } else {
+        format!("{base}/grafana")
+    }
+}
+
 /// Computes the panel address (same cases as the reference implementation): `panel_url`, otherwise device + `key`, otherwise
 /// `dashboard_uid` (+ `panel_id`). `base` is `GRAFANA_PUBLIC_URL`. Only the origin of `base` is allowed.
 #[must_use]
@@ -252,13 +262,14 @@ pub fn grafana_src(config: &Value, device_id: Option<i64>, base: Option<&str>) -
     let Some(base) = base else {
         return GrafanaSrc::NotConfigured;
     };
+    let root = grafana_root(base);
     if let (Some(id), Some(key)) = (device_id, text("key")) {
         let key: String = key
             .chars()
             .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
             .collect();
         return GrafanaSrc::Url(format!(
-            "{base}/d/dominet-device?var-device_id={id}&var-key={key}&{KIOSK}"
+            "{root}/d/dominet-device?var-device_id={id}&var-key={key}&{KIOSK}"
         ));
     }
     if let Some(uid) = text("dashboard_uid") {
@@ -268,8 +279,8 @@ pub fn grafana_src(config: &Value, device_id: Option<i64>, base: Option<&str>) -
             .collect();
         let panel = config.get("panel_id").and_then(Value::as_u64);
         let head = match panel {
-            Some(p) => format!("{base}/d/{uid}?viewPanel={p}&"),
-            None => format!("{base}/d/{uid}?"),
+            Some(p) => format!("{root}/d/{uid}?viewPanel={p}&"),
+            None => format!("{root}/d/{uid}?"),
         };
         return GrafanaSrc::Url(format!("{head}{KIOSK}"));
     }
@@ -467,26 +478,40 @@ mod tests {
         assert_eq!(
             grafana_src(&json!({"dashboard_uid": "abc-1", "panel_id": 4}), None, b),
             GrafanaSrc::Url(
-                "https://g.example/d/abc-1?viewPanel=4&kiosk=tv&theme=dark&refresh=30s".into()
+                "https://g.example/grafana/d/abc-1?viewPanel=4&kiosk=tv&theme=dark&refresh=30s"
+                    .into()
             )
         );
         assert_eq!(
             grafana_src(&json!({"dashboard_uid": "abc-1"}), None, b),
-            GrafanaSrc::Url("https://g.example/d/abc-1?kiosk=tv&theme=dark&refresh=30s".into())
+            GrafanaSrc::Url(
+                "https://g.example/grafana/d/abc-1?kiosk=tv&theme=dark&refresh=30s".into()
+            )
         );
         assert_eq!(
             grafana_src(&json!({"key": "temperature"}), Some(7), b),
-            GrafanaSrc::Url("https://g.example/d/dominet-device?var-device_id=7&var-key=temperature&kiosk=tv&theme=dark&refresh=30s".into())
+            GrafanaSrc::Url("https://g.example/grafana/d/dominet-device?var-device_id=7&var-key=temperature&kiosk=tv&theme=dark&refresh=30s".into())
         );
         assert_eq!(
             grafana_src(&json!({"dashboard_uid": "abc"}), None, None),
             GrafanaSrc::NotConfigured
         );
         assert_eq!(grafana_src(&json!({}), None, b), GrafanaSrc::NotConfigured);
+        // A public address that already ends with the sub-path (demonstration stack) is not doubled.
+        for with_path in ["https://g.example/grafana", "https://g.example/grafana/"] {
+            assert_eq!(
+                grafana_src(&json!({"dashboard_uid": "abc"}), None, Some(with_path)),
+                GrafanaSrc::Url(
+                    "https://g.example/grafana/d/abc?kiosk=tv&theme=dark&refresh=30s".into()
+                )
+            );
+        }
         // A uid or a key cannot inject parameters.
         assert_eq!(
             grafana_src(&json!({"dashboard_uid": "a&x=1#"}), None, b),
-            GrafanaSrc::Url("https://g.example/d/ax1?kiosk=tv&theme=dark&refresh=30s".into())
+            GrafanaSrc::Url(
+                "https://g.example/grafana/d/ax1?kiosk=tv&theme=dark&refresh=30s".into()
+            )
         );
     }
 }

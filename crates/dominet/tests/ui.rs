@@ -3267,7 +3267,7 @@ async fn the_dashboard_page_places_widgets_with_classes_and_never_with_inline_st
     );
     // Grafana: panel by uid on the default public URL; address from another origin refused.
     assert!(
-        t.contains("http://localhost:3000/d/abc?viewPanel=2"),
+        t.contains("http://localhost:3000/grafana/d/abc?viewPanel=2"),
         "iframe Grafana absente"
     );
     assert!(
