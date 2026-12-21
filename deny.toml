@@ -9,7 +9,6 @@ yanked = "deny"
 # To re-examine at each Leptos bump.
 ignore = [
     { id = "RUSTSEC-2024-0436", reason = "paste (macro de compilation) tire par leptos/either_of ; archive mais sans vulnerabilite" },
-    { id = "RUSTSEC-2026-0249", reason = "smartstring (chaines courtes) tire par rhai 1.27, derniere version publiee ; avis 'non maintenu', pas une faille. A reexaminer a chaque montee de Rhai (ADR 0034)" },
     { id = "RUSTSEC-2026-0543", reason = "chrono declare non maintenu le 2026-11-17 (avis d'abandon, pas une faille, aucune version corrigee). Remplacement envisage par jiff ou time : chantier a planifier, a reexaminer a chaque montee de chrono" },
     { id = "RUSTSEC-2026-0555", reason = "chrono-tz, meme avis que chrono (RUSTSEC-2026-0543) ; tire par dominet-automation (lever et coucher du soleil, fuseaux)" },
 ]
