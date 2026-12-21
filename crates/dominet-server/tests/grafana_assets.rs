@@ -113,15 +113,16 @@ async fn the_energy_dashboard_computes_the_self_consumption_rate(pool: PgPool) {
     use sqlx::Row;
     // Day 1: 10 kWh produced, 6 kWh consumed (3 + 1 Linky, 2 heat pump) -> 6 kWh self-consumed, surplus 4.
     // Day 2: 2 kWh produced, 7 kWh consumed -> everything is self-consumed (2), deficit 5. Day 3: no sun.
-    for (day, hp, hc, solar, pac) in [
-        ("2026-11-10", 3000, 1000, 10_000, 2000),
-        ("2026-11-11", 5000, 0, 2000, 2000),
-        ("2026-11-12", 4000, 0, 0, 1000),
+    // Days counted back from today: the panels only show a recent period.
+    for (days_ago, hp, hc, solar, pac) in [
+        (3, 3000, 1000, 10_000, 2000),
+        (2, 5000, 0, 2000, 2000),
+        (1, 4000, 0, 0, 1000),
     ] {
         sqlx::query(
-            "INSERT INTO energy_daily_log (day, linky_hp_wh, linky_hc_wh, solar_wh, pac_wh) VALUES ($1::date, $2, $3, $4, $5)",
+            "INSERT INTO energy_daily_log (day, linky_hp_wh, linky_hc_wh, solar_wh, pac_wh) VALUES (current_date - $1::int, $2, $3, $4, $5)",
         )
-        .bind(day)
+        .bind(days_ago)
         .bind(hp)
         .bind(hc)
         .bind(solar)
